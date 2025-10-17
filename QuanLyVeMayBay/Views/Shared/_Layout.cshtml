@@ -1,0 +1,112 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - My ASP.NET Application</title>
+    @Styles.Render("~/Content/css")
+    @Scripts.Render("~/bundles/modernizr")
+</head>
+<body>
+    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark">
+        <div class="container">
+            @Html.ActionLink("LichSuDatVe", "History", "User", new { area = "" }, new { @class = "navbar-brand" })
+            <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" title="Toggle navigation" aria-controls="navbarSupportedContent"
+                    aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
+                <ul class="navbar-nav flex-grow-1">
+                    <li>@Html.ActionLink("KhuyenMai", "PromotionsPublic", "User", new { area = "" }, new { @class = "nav-link" })</li>
+                    <li>@Html.ActionLink("ThanhToan", "Checkout", "Booking", new { area = "" }, new { @class = "nav-link" })</li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <div class="container body-content">
+        @RenderBody()
+        <hr />
+
+        <div class="footer-payment-methods">
+            <div class="container">
+                <h5 class="text-center">Phương thức thanh toán được chấp nhận</h5>
+                <div class="payment-logos text-center mb-4">
+                    <img src="/Images/payment/momo.svg" alt="Momo" style="height: 30px; margin: 0 5px;">
+                    <img src="/Images/payment/visa.svg" alt="VISA" style="height: 30px; margin: 0 5px;">
+                    @* BỔ SUNG CÁC LOGO KHÁC TẠI ĐÂY *@
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer-main">
+            <div class="container">
+                <div class="row">
+
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <div class="footer-logo">
+                            <img src="/Images/airpaz-logo.svg" alt="Airpaz 24/7" style="height: 50px;">
+                            <p class="text-danger small mt-2">customer care</p>
+                        </div>
+                        <img src="/Images/certs/digicert.png" alt="DigiCert" class="footer-cert">
+                        <img src="/Images/certs/visa-verified.png" alt="Visa Verified" class="footer-cert">
+                        <img src="/Images/certs/pci-dss.png" alt="PCI-DSS" class="footer-cert">
+                    </div>
+
+                    <div class="col-md-2 col-sm-6 mb-3">
+                        <h5>Airpaz</h5>
+                        <ul class="list-unstyled footer-links">
+                            <li>@Html.ActionLink("Trang chủ", "Index", "User")</li>
+                            <li>@Html.ActionLink("Về Chúng Tôi", "About", "Home")</li>
+                            <li>@Html.ActionLink("Ưu đãi", "PromotionsPublic", "User")</li>
+                            <li><a href="#">Blog Airpaz</a></li>
+                            <li><a href="#">Thông tin hãng hàng không</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <h5>Tài khoản</h5>
+                        <ul class="list-unstyled footer-links">
+                            <li><a href="#">Đăng nhập/Đăng ký</a></li>
+                            <li><a href="#">Quên mật khẩu</a></li>
+                        </ul>
+                        <h5 class="mt-3">Hỗ trợ</h5>
+                        <ul class="list-unstyled footer-links">
+                            <li><a href="#">Hướng dẫn làm thế nào để đặt chỗ</a></li>
+                            <li>@Html.ActionLink("Trung tâm Hỗ trợ", "MyTickets", "Support")</li>
+                            <li><a href="#">Điều khoản sử dụng</a></li>
+                            <li><a href="#">Điều khoản và Điều kiện</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="col-md-4 col-sm-6 mb-3">
+                        <h5>Theo dõi chúng tôi</h5>
+                        <div class="social-icons mb-4">
+                            <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                            <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                            <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                        </div>
+
+                        <h5>Ứng dụng của chúng tôi</h5>
+                        <div class="app-stores">
+                            <img src="/Images/appstores/google-play.png" alt="Google Play" class="app-badge">
+                            <img src="/Images/appstores/app-store.png" alt="App Store" class="app-badge">
+                            <img src="/Images/appstores/app-gallery.png" alt="App Gallery" class="app-badge">
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </footer>
+    </div>
+
+
+    <script src="~/Scripts/jquery-3.7.0.min.js"></script>
+    <script src="~/Scripts/jquery.signalR-2.4.3.min.js"></script>
+    <script src="~/signalr/hubs"></script> @* ĐƯỜNG DẪN TỰ ĐỘNG SINH HUB *@
+
+    @Html.Partial("_ChatBox")
+
+    @RenderSection("scripts", required: false)
+</body>
+</html>

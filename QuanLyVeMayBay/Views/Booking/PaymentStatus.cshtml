@@ -1,0 +1,24 @@
+﻿@* File: Views/Booking/PaymentStatus.cshtml *@
+@{
+    ViewBag.Title = "Trạng thái Thanh toán";
+}
+
+<div class="container text-center mt-5">
+    @if (ViewBag.IsSuccess == true)
+    {
+        <h2 class="text-success">Thanh toán Thành công! ✅</h2>
+        <p class="lead">@ViewBag.Message</p>
+        <p>Cảm ơn bạn đã sử dụng dịch vụ. Thông tin chi tiết vé đã được gửi về email của bạn.</p>
+        <hr />
+        @Html.ActionLink("Xem Lịch sử Đặt vé", "History", "User", null, new { @class = "btn btn-primary btn-lg" })
+    }
+    else
+    {
+        <h2 class="text-danger">Thanh toán Thất bại ❌</h2>
+        <p class="lead">@ViewBag.Message</p>
+        <p>Nếu đã bị trừ tiền, vui lòng kiểm tra lại trạng thái giao dịch sau ít phút hoặc liên hệ bộ phận hỗ trợ.</p>
+        <hr />
+        @Html.ActionLink("Thử lại Thanh toán", "Checkout", "Booking", new { bookingId = 1 }, new { @class = "btn btn-warning btn-lg" })
+        @Html.ActionLink("Liên hệ Hỗ trợ", "NewTicket", "Support", null, new { @class = "btn btn-secondary btn-lg ml-2" })
+    }
+</div>

@@ -1,0 +1,45 @@
+﻿@* File: Views/Admin/Promotions.cshtml *@
+@model List<QuanLyVeMayBay.Models.Promotion>
+
+@{
+    ViewBag.Title = "Quản lý Khuyến mãi";
+}
+
+<h2>Quản lý Khuyến mãi</h2>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+
+<p>
+    @Html.ActionLink("Tạo Khuyến mãi Mới", "CreatePromotion", "Admin", null, new { @class = "btn btn-primary" })
+</p>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Mã Code</th>
+            <th>Giảm (%)</th>
+            <th>Giảm (VNĐ)</th>
+            <th>Hiệu lực từ</th>
+            <th>Trạng thái</th>
+            <th>Hành động</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Code</td>
+                <td>@(item.DiscountPercent.HasValue ? item.DiscountPercent.Value.ToString("N0") + "%" : "-")</td>
+                <td>@(item.DiscountAmount.HasValue ? item.DiscountAmount.Value.ToString("N0") + " VND" : "-")</td>
+                <td>@(item.StartDate?.ToShortDateString())</td>
+                <td><span class="badge @(item.IsActive.GetValueOrDefault() ? "bg-success" : "bg-secondary")">@(item.IsActive.GetValueOrDefault() ? "Kích hoạt" : "Ngừng")</span></td>
+                <td>
+                    @Html.ActionLink("Sửa", "EditPromotion", "Admin", new { id = item.PromotionId }, new { @class = "btn btn-sm btn-info" })
+                    @Html.ActionLink("Xóa", "DeletePromotion", "Admin", new { id = item.PromotionId }, new { @class = "btn btn-sm btn-danger ml-2" })
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

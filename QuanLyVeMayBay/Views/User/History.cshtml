@@ -1,0 +1,102 @@
+﻿@* File: Views/User/History.cshtml *@
+
+@{
+    ViewBag.Title = "Lịch sử Giao dịch và Đặt vé";
+}
+
+<div class="container">
+    <h2>Lịch sử Đặt vé</h2>
+    <table class="table table-striped" id="bookingTable">
+        <thead>
+            <tr>
+                <th>Mã Đặt Chỗ</th>
+                <th>Ngày Đặt</th>
+                <th>Tổng tiền</th>
+                <th>Trạng thái</th>
+                <th>Chi tiết chuyến bay</th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+
+    <hr />
+
+    <h2>Lịch sử Giao dịch</h2>
+    <table class="table table-striped" id="transactionTable">
+        <thead>
+            <tr>
+                <th>Mã GD</th>
+                <th>Số tiền</th>
+                <th>Phương thức</th>
+                <th>Thời gian</th>
+                <th>Trạng thái</th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+</div>
+
+@section scripts {
+    <script>
+        $(document).ready(function () {
+            // Bước 5.2: Khởi chạy việc tải dữ liệu khi trang load
+            loadBookingHistory();
+            loadTransactionHistory();
+        });
+
+        // Hàm tải Lịch sử Đặt vé
+        function loadBookingHistory() {
+            $.ajax({
+                url: "@Url.Action("GetBookingHistory", "User")",
+                type: "GET",
+                dataType: "json",
+                success: function (data) {
+                    let html = "";
+                    data.forEach(b => {
+                        // Hiển thị chi tiết chuyến bay: ví dụ: Tên hành khách, giờ bay
+                        let flights = b.FlightDetails.map(f => `Khách: ${f.PassengerName} - Giờ bay: ${new Date(f.DepartureTime).toLocaleTimeString()}`).join('<br>');
+
+                        html += `<tr>
+                                    <td><strong>${b.BookingCode}</strong></td>
+                                    <td>${b.CreatedAt}</td>
+                                    <td>${b.TotalAmount} VND</td>
+                                    <td><span class="badge bg-info">${b.BookingStatus}</span></td>
+                                    <td>${flights}</td>
+                                </tr>`;
+                    });
+                    $("#bookingTable tbody").html(html);
+                },
+                error: function (xhr, status, error) {
+                    $("#bookingTable tbody").html(`<tr><td colspan="5" class="text-danger">Lỗi tải dữ liệu: ${xhr.statusText}</td></tr>`);
+                }
+            });
+        }
+
+        // Hàm tải Lịch sử Giao dịch
+        function loadTransactionHistory() {
+            $.ajax({
+                url: "@Url.Action("GetTransactionHistory", "User")",
+                type: "GET",
+                dataType: "json",
+                success: function (data) {
+                    let html = "";
+                    data.forEach(t => {
+                        html += `<tr>
+                                    <td>${t.PaymentId}</td>
+                                    <td>${t.Amount} VND</td>
+                                    <td>${t.PaymentMethod}</td>
+                                    <td>${t.PaidAt}</td>
+                                    <td><span class="badge bg-success">${t.Status}</span></td>
+                                </tr>`;
+                    });
+                    $("#transactionTable tbody").html(html);
+                },
+                error: function (xhr, status, error) {
+                    $("#transactionTable tbody").html(`<tr><td colspan="5" class="text-danger">Lỗi tải dữ liệu: ${xhr.statusText}</td></tr>`);
+                }
+            });
+        }
+    </script>
+}

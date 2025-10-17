@@ -1,0 +1,94 @@
+﻿/* Set padding to keep content from hitting the edges */
+body {
+    padding-bottom: 80px;
+}
+
+.body-content {
+    margin-top: 15px;
+    padding-left: 15px;
+    padding-right: 15px;
+    /* Có thể cần thêm padding-bottom nếu nội dung chính bị đè lên */
+    padding-bottom: 30px;
+}
+
+/* Override the default bootstrap behavior where horizontal description lists 
+   will truncate terms that are too long to fit in the left column 
+*/
+.dl-horizontal dt {
+    white-space: normal;
+}
+
+/* Set width on the form input elements since they're 100% wide by default */
+input,
+select,
+textarea {
+    max-width: 280px;
+}
+
+/* Thiết lập màu nền cho Footer */
+.footer-payment-methods {
+    background-color: #f7f7f7;
+    padding: 20px 0 10px;
+    border-top: 1px solid #eee;
+}
+
+.footer-main {
+    background-color: #ffffff; /* Hoặc màu trắng */
+    color: #333;
+    padding: 30px 0;
+    font-size: 14px;
+}
+
+    .footer-main h5 {
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 15px;
+        font-size: 16px;
+    }
+
+.footer-links li a {
+    color: #666;
+    text-decoration: none;
+    line-height: 2;
+    transition: color 0.2s;
+}
+
+    .footer-links li a:hover {
+        color: #007bff;
+    }
+
+/* Kiểu cho chứng chỉ/logo bảo mật */
+.footer-cert {
+    display: block;
+    max-width: 100px;
+    margin-bottom: 10px;
+    border: 1px solid #eee;
+    padding: 5px;
+}
+
+/* Kiểu cho icons mạng xã hội */
+.social-icon {
+    display: inline-block;
+    width: 36px;
+    height: 36px;
+    background-color: #eee;
+    color: #666;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 36px;
+    font-size: 18px;
+    margin-right: 8px;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+    .social-icon:hover {
+        background-color: #007bff;
+        color: white;
+    }
+
+/* Kiểu cho badges ứng dụng */
+.app-badge {
+    display: block;
+    max-width: 150px;
+    margin-bottom: 10px;
+}

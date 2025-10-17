@@ -1,0 +1,55 @@
+﻿@* File: Views/Admin/Tickets.cshtml *@
+@model List<QuanLyVeMayBay.Models.SupportTicket>
+
+@{
+    ViewBag.Title = "Quản lý Yêu cầu Hỗ trợ";
+}
+
+<h2>Quản lý Yêu cầu Hỗ trợ</h2>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Khách hàng</th>
+            <th>Tiêu đề</th>
+            <th>Ngày tạo</th>
+            <th>Trạng thái</th>
+            <th>Hành động</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>#@item.TicketId</td>
+                <td>@(item.AccountId.HasValue ? item.AccountId.ToString() : "Khách ẩn danh")</td>
+                <td>@item.Subject</td>
+                <td>@item.CreatedAt.Value.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>
+                    <span class="badge @(item.Status == "Open" ? "bg-warning text-dark" : item.Status == "Resolved" ? "bg-success" : "bg-primary")">@item.Status</span>
+                </td>
+                <td>
+                    @* Form đơn giản để chuyển trạng thái nhanh *@
+                    @using (Html.BeginForm("ChangeTicketStatus", "Admin", FormMethod.Post, new { style = "display:inline;" }))
+                    {
+                        @Html.Hidden("ticketId", item.TicketId)
+                        if (item.Status == "Open")
+                        {
+                            <button type="submit" name="newStatus" value="InProgress" class="btn btn-sm btn-info">Đang xử lý</button>
+                        }
+                        else if (item.Status == "InProgress")
+                        {
+                            <button type="submit" name="newStatus" value="Resolved" class="btn btn-sm btn-success">Hoàn tất</button>
+                        }
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

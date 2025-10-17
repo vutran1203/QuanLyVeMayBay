@@ -1,0 +1,110 @@
+﻿@model QuanLyVeMayBay.Models.SupportTicket
+
+@{
+    ViewBag.Title = "Quản lý Chat Ticket #" + Model.TicketId;
+}
+
+<h2>Hỗ Trợ Trực Tuyến - Ticket #@Model.TicketId</h2>
+
+<div id="chatWindow" class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Khách hàng: @(Model.AccountId ?? 0) - Chủ đề: @Model.Subject</h5>
+        <small class="text-muted">Trạng thái: @Model.Status</small>
+    </div>
+
+    <div class="card-body">
+        <div id="adminChatMessages" class="messages-container" style="max-height: 400px; overflow-y: auto; border: 1px solid #ddd; padding: 10px;">
+
+            @* TẢI LỊCH SỬ TIN NHẮN TỪ MODEL *@
+            @foreach (var message in Model.TicketMessages.OrderBy(m => m.SentAt))
+            {
+                var isStaff = message.SenderRole == "Staff";
+                <div class="d-flex mb-2 @(isStaff ? "justify-content-end" : "justify-content-start")">
+                    <div class="message-bubble p-2 rounded @(isStaff ? "bg-primary text-white" : "bg-light border")" style="max-width: 75%;">
+                        <small class="d-block font-weight-bold">@(isStaff ? "Bạn (Admin)" : "Khách hàng")</small>
+                        @message.MessageContent
+                        <small class="d-block text-right @(isStaff ? "text-white-50" : "text-muted")">@message.SentAt.Value.ToString("HH:mm")</small>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card-footer">
+        @* Form nhập tin nhắn *@
+        <div class="input-group">
+            <input type="text" id="txtAdminMessage" class="form-control" placeholder="Nhập tin nhắn trả lời..." />
+            <div class="input-group-append">
+                <button class="btn btn-success" type="button" id="btnAdminSend">Gửi</button>
+            </div>
+        </div>
+        @Html.ActionLink("Đánh dấu Đã giải quyết", "ChangeTicketStatus", "Admin", new { ticketId = Model.TicketId, newStatus = "Resolved" }, new { @class = "btn btn-sm btn-outline-secondary mt-2 float-right" })
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        // Hằng số cần thiết
+        const ADMIN_CHAT_TICKET_ID = @Model.TicketId;
+        const ADMIN_SENDER_ROLE = "Staff"; // Vai trò của trang này là Staff/Admin
+
+        $(function () {
+            // Khởi tạo kết nối SignalR
+            var connection = $.hubConnection();
+            var chatHub = connection.createHubProxy('SupportChatHub');
+
+            // 1. Hàm nhận tin nhắn và hiển thị
+            chatHub.on('receiveMessage', function (ticketId, senderRole, messageContent, messageTime) {
+                if (ticketId == ADMIN_CHAT_TICKET_ID) {
+
+                    // Phân biệt tin nhắn: tin nhắn của chính mình hay của User
+                    var isOwnMessage = (senderRole == ADMIN_SENDER_ROLE);
+                    var senderDisplay = isOwnMessage ? "Bạn (Admin)" : "Khách hàng";
+
+                    var alignment = isOwnMessage ? "justify-content-end" : "justify-content-start";
+                    var color = isOwnMessage ? "bg-primary text-white" : "bg-light border";
+
+                    $('#adminChatMessages').append(
+                        `<div class="d-flex mb-2 ${alignment}">
+                            <div class="message-bubble p-2 rounded ${color}" style="max-width: 75%;">
+                                <small class="d-block font-weight-bold">${senderDisplay}</small>
+                                ${messageContent}
+                                <small class="d-block text-right ${isOwnMessage ? "text-white-50" : "text-muted"}">${messageTime}</small>
+                            </div>
+                        </div>`
+                    );
+                    // Cuộn xuống cuối
+                    $('#adminChatMessages').scrollTop($('#adminChatMessages')[0].scrollHeight);
+                }
+            });
+
+            // 2. Bắt đầu kết nối và gửi tin nhắn
+            connection.start().done(function () {
+                chatHub.invoke('JoinChat', ADMIN_CHAT_TICKET_ID);
+
+                $('#btnAdminSend').click(sendAdminMessage);
+                $('#txtAdminMessage').keypress(function (e) {
+                    if (e.which === 13) { sendAdminMessage(); }
+                });
+
+                // Cuộn xuống cuối khi tải lần đầu
+                $('#adminChatMessages').scrollTop($('#adminChatMessages')[0].scrollHeight);
+            });
+
+            function sendAdminMessage() {
+                var msg = $('#txtAdminMessage').val();
+                if (msg.trim() === '') return;
+
+                // GỬI TIN NHẮN TỪ STAFF LÊN HUB
+                chatHub.invoke('SendMessage', ADMIN_CHAT_TICKET_ID, msg, ADMIN_SENDER_ROLE);
+
+                $('#txtAdminMessage').val('').focus();
+            }
+
+            // Xử lý rời nhóm chat khi đóng trang
+            $(window).on('beforeunload', function () {
+                if (chatHub) chatHub.invoke('LeaveChat', ADMIN_CHAT_TICKET_ID);
+            });
+        });
+    </script>
+}

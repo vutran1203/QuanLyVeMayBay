@@ -1,0 +1,757 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Schema Namespace="AirCloudModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+  <EntityType Name="AuditLog">
+    <Key>
+      <PropertyRef Name="AuditId" />
+    </Key>
+    <Property Name="AuditId" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="AccountId" Type="Int32" />
+    <Property Name="Action" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+    <Property Name="Entity" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+    <Property Name="CreatedAt" Type="DateTime" Precision="7" />
+    <NavigationProperty Name="Account" Relationship="Self.FK__AuditLog__Accoun__3493CFA7" FromRole="AuditLog" ToRole="Account" />
+  </EntityType>
+  <EntityType Name="MembershipTier">
+    <Key>
+      <PropertyRef Name="MembershipTierId" />
+    </Key>
+    <Property Name="MembershipTierId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="Name" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="MinPoints" Type="Int32" />
+    <Property Name="Benefits" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+    <Property Name="DiscountPercent" Type="Decimal" Precision="5" Scale="2" />
+    <NavigationProperty Name="Accounts" Relationship="Self.FK_Account_MembershipTier" FromRole="MembershipTier" ToRole="Account" />
+  </EntityType>
+  <EntityType Name="Notification">
+    <Key>
+      <PropertyRef Name="NotificationId" />
+    </Key>
+    <Property Name="NotificationId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="AccountId" Type="Int32" />
+    <Property Name="Title" Type="String" MaxLength="300" FixedLength="false" Unicode="true" />
+    <Property Name="Message" Type="String" MaxLength="2000" FixedLength="false" Unicode="true" />
+    <Property Name="IsRead" Type="Boolean" />
+    <Property Name="CreatedAt" Type="DateTime" Precision="7" />
+    <NavigationProperty Name="Account" Relationship="Self.FK__Notificat__Accou__30C33EC3" FromRole="Notification" ToRole="Account" />
+  </EntityType>
+  <EntityType Name="SupportTicket">
+    <Key>
+      <PropertyRef Name="TicketId" />
+    </Key>
+    <Property Name="TicketId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="AccountId" Type="Int32" />
+    <Property Name="Subject" Type="String" MaxLength="300" FixedLength="false" Unicode="true" />
+    <Property Name="Content" Type="String" MaxLength="2000" FixedLength="false" Unicode="true" />
+    <Property Name="Status" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+    <Property Name="CreatedAt" Type="DateTime" Precision="7" />
+    <NavigationProperty Name="Account" Relationship="Self.FK__SupportTi__Accou__2BFE89A6" FromRole="SupportTicket" ToRole="Account" />
+    <NavigationProperty Name="TicketMessages" Relationship="Self.FK__TicketMes__Ticke__47A6A41B" FromRole="SupportTicket" ToRole="TicketMessage" />
+  </EntityType>
+  <EntityType Name="TicketMessage">
+    <Key>
+      <PropertyRef Name="MessageId" />
+    </Key>
+    <Property Name="MessageId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="TicketId" Type="Int32" Nullable="false" />
+    <Property Name="AccountId" Type="Int32" />
+    <Property Name="MessageContent" Type="String" MaxLength="2000" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="SentAt" Type="DateTime" Precision="7" />
+    <Property Name="IsStaffReply" Type="Boolean" />
+    <NavigationProperty Name="SupportTicket" Relationship="Self.FK__TicketMes__Ticke__47A6A41B" FromRole="TicketMessage" ToRole="SupportTicket" />
+    <NavigationProperty Name="Account" Relationship="Self.FK__TicketMes__Accou__489AC854" FromRole="TicketMessage" ToRole="Account" />
+  </EntityType>
+  <EntityType Name="Account">
+    <Key>
+      <PropertyRef Name="AccountId" />
+    </Key>
+    <Property Name="AccountId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="Username" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="PasswordHash" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="FullName" Type="String" MaxLength="150" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="Email" Type="String" MaxLength="150" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="Phone" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+    <Property Name="RoleId" Type="Int32" Nullable="false" />
+    <Property Name="CreatedAt" Type="DateTime" Precision="7" />
+    <Property Name="IsEmailConfirmed" Type="Boolean" />
+    <Property Name="IsLocked" Type="Boolean" />
+    <Property Name="LoyaltyPoints" Type="Int32" />
+    <Property Name="MembershipTierId" Type="Int32" />
+    <Property Name="LockedBy" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+    <Property Name="LockedAt" Type="DateTime" Precision="7" />
+    <Property Name="LockReason" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <NavigationProperty Name="AuditLogs" Relationship="Self.FK__AuditLog__Accoun__3493CFA7" FromRole="Account" ToRole="AuditLog" />
+    <NavigationProperty Name="MembershipTier" Relationship="Self.FK_Account_MembershipTier" FromRole="Account" ToRole="MembershipTier" />
+    <NavigationProperty Name="Notifications" Relationship="Self.FK__Notificat__Accou__30C33EC3" FromRole="Account" ToRole="Notification" />
+    <NavigationProperty Name="SupportTickets" Relationship="Self.FK__SupportTi__Accou__2BFE89A6" FromRole="Account" ToRole="SupportTicket" />
+    <NavigationProperty Name="TicketMessages" Relationship="Self.FK__TicketMes__Accou__489AC854" FromRole="Account" ToRole="TicketMessage" />
+    <NavigationProperty Name="Role" Relationship="Self.FK__Account__RoleId__4F7CD00D" FromRole="Account" ToRole="Role" />
+    <NavigationProperty Name="Bookings" Relationship="Self.FK__Booking__Account__1332DBDC" FromRole="Account" ToRole="Booking" />
+    <NavigationProperty Name="EmailVerifications" Relationship="Self.FK__EmailVeri__Accou__571DF1D5" FromRole="Account" ToRole="EmailVerification" />
+    <NavigationProperty Name="LoyaltyTransactions" Relationship="Self.FK__LoyaltyTr__Accou__2645B050" FromRole="Account" ToRole="LoyaltyTransaction" />
+    <NavigationProperty Name="OTPs" Relationship="Self.FK__OTP__AccountId__5BE2A6F2" FromRole="Account" ToRole="OTP" />
+    <NavigationProperty Name="Banners" Relationship="Self.FK_Banner_Account" FromRole="Account" ToRole="Banner" />
+  </EntityType>
+  <EntityType Name="EmailVerification">
+    <Key>
+      <PropertyRef Name="VerificationId" />
+    </Key>
+    <Property Name="VerificationId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="AccountId" Type="Int32" Nullable="false" />
+    <Property Name="Code" Type="String" MaxLength="10" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="ExpiresAt" Type="DateTime" Nullable="false" Precision="7" />
+    <Property Name="IsUsed" Type="Boolean" />
+    <Property Name="CreatedAt" Type="DateTime" Precision="7" />
+    <NavigationProperty Name="Account" Relationship="Self.FK__EmailVeri__Accou__571DF1D5" FromRole="EmailVerification" ToRole="Account" />
+  </EntityType>
+  <EntityType Name="OTP">
+    <Key>
+      <PropertyRef Name="OtpId" />
+    </Key>
+    <Property Name="OtpId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="AccountId" Type="Int32" />
+    <Property Name="Destination" Type="String" MaxLength="150" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="Code" Type="String" MaxLength="10" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="Purpose" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="ExpiresAt" Type="DateTime" Nullable="false" Precision="7" />
+    <Property Name="IsUsed" Type="Boolean" />
+    <Property Name="CreatedAt" Type="DateTime" Precision="7" />
+    <NavigationProperty Name="Account" Relationship="Self.FK__OTP__AccountId__5BE2A6F2" FromRole="OTP" ToRole="Account" />
+  </EntityType>
+  <EntityType Name="Role">
+    <Key>
+      <PropertyRef Name="RoleId" />
+    </Key>
+    <Property Name="RoleId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="RoleName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+    <NavigationProperty Name="Accounts" Relationship="Self.FK__Account__RoleId__4F7CD00D" FromRole="Role" ToRole="Account" />
+  </EntityType>
+  <EntityType Name="Airline">
+    <Key>
+      <PropertyRef Name="AirlineCode" />
+    </Key>
+    <Property Name="AirlineCode" Type="String" MaxLength="5" FixedLength="true" Unicode="false" Nullable="false" />
+    <Property Name="Name" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="Website" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+    <NavigationProperty Name="Flights" Relationship="Self.FK__Flight__AirlineC__72C60C4A" FromRole="Airline" ToRole="Flight" />
+  </EntityType>
+  <EntityType Name="Airport">
+    <Key>
+      <PropertyRef Name="AirportCode" />
+    </Key>
+    <Property Name="AirportCode" Type="String" MaxLength="5" FixedLength="true" Unicode="false" Nullable="false" />
+    <Property Name="Name" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="City" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+    <Property Name="Country" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+    <NavigationProperty Name="FlightInstances" Relationship="Self.FK__FlightIns__Arriv__797309D9" FromRole="Airport" ToRole="FlightInstance" />
+    <NavigationProperty Name="FlightInstances1" Relationship="Self.FK__FlightIns__Depar__787EE5A0" FromRole="Airport" ToRole="FlightInstance" />
+  </EntityType>
+  <EntityType Name="Banner">
+    <Key>
+      <PropertyRef Name="BannerId" />
+    </Key>
+    <Property Name="BannerId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="Title" Type="String" MaxLength="150" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="ImageUrl" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="LinkUrl" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="StartDate" Type="DateTime" Precision="7" />
+    <Property Name="EndDate" Type="DateTime" Precision="7" />
+    <Property Name="IsActive" Type="Boolean" />
+    <Property Name="CreatedAt" Type="DateTime" Precision="7" />
+    <Property Name="CreatedBy" Type="Int32" />
+    <Property Name="PromotionId" Type="Int32" />
+    <NavigationProperty Name="Account" Relationship="Self.FK_Banner_Account" FromRole="Banner" ToRole="Account" />
+    <NavigationProperty Name="Promotion" Relationship="Self.FK_Banner_Promotion" FromRole="Banner" ToRole="Promotion" />
+  </EntityType>
+  <EntityType Name="Flight">
+    <Key>
+      <PropertyRef Name="FlightId" />
+    </Key>
+    <Property Name="FlightId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="FlightNumber" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="AirlineCode" Type="String" MaxLength="5" FixedLength="true" Unicode="false" Nullable="false" />
+    <NavigationProperty Name="Airline" Relationship="Self.FK__Flight__AirlineC__72C60C4A" FromRole="Flight" ToRole="Airline" />
+    <NavigationProperty Name="FlightInstances" Relationship="Self.FK__FlightIns__Fligh__778AC167" FromRole="Flight" ToRole="FlightInstance" />
+  </EntityType>
+  <EntityType Name="FlightInstance">
+    <Key>
+      <PropertyRef Name="FlightInstanceId" />
+    </Key>
+    <Property Name="FlightInstanceId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="FlightId" Type="Int32" Nullable="false" />
+    <Property Name="DepartureAirport" Type="String" MaxLength="5" FixedLength="true" Unicode="false" Nullable="false" />
+    <Property Name="ArrivalAirport" Type="String" MaxLength="5" FixedLength="true" Unicode="false" Nullable="false" />
+    <Property Name="DepartureTime" Type="DateTime" Nullable="false" Precision="7" />
+    <Property Name="ArrivalTime" Type="DateTime" Nullable="false" Precision="7" />
+    <Property Name="BasePrice" Type="Decimal" Precision="18" Scale="2" Nullable="false" />
+    <Property Name="Status" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+    <NavigationProperty Name="Airport" Relationship="Self.FK__FlightIns__Arriv__797309D9" FromRole="FlightInstance" ToRole="Airport" />
+    <NavigationProperty Name="Airport1" Relationship="Self.FK__FlightIns__Depar__787EE5A0" FromRole="FlightInstance" ToRole="Airport" />
+    <NavigationProperty Name="Flight" Relationship="Self.FK__FlightIns__Fligh__778AC167" FromRole="FlightInstance" ToRole="Flight" />
+    <NavigationProperty Name="BookingFlights" Relationship="Self.FK__BookingFl__Fligh__18EBB532" FromRole="FlightInstance" ToRole="BookingFlight" />
+    <NavigationProperty Name="Seats" Relationship="Self.FK__Seat__FlightInst__05D8E0BE" FromRole="FlightInstance" ToRole="Seat" />
+  </EntityType>
+  <EntityType Name="Promotion">
+    <Key>
+      <PropertyRef Name="PromotionId" />
+    </Key>
+    <Property Name="PromotionId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="Code" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="Description" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+    <Property Name="DiscountPercent" Type="Decimal" Precision="5" Scale="2" />
+    <Property Name="DiscountAmount" Type="Decimal" Precision="18" Scale="2" />
+    <Property Name="StartDate" Type="DateTime" Precision="0" />
+    <Property Name="EndDate" Type="DateTime" Precision="0" />
+    <Property Name="IsActive" Type="Boolean" />
+    <NavigationProperty Name="Banners" Relationship="Self.FK_Banner_Promotion" FromRole="Promotion" ToRole="Banner" />
+    <NavigationProperty Name="Bookings" Relationship="Self.FK_Booking_Promotion" FromRole="Promotion" ToRole="Booking" />
+  </EntityType>
+  <EntityType Name="Seat">
+    <Key>
+      <PropertyRef Name="SeatId" />
+    </Key>
+    <Property Name="SeatId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="FlightInstanceId" Type="Int32" Nullable="false" />
+    <Property Name="SeatNumber" Type="String" MaxLength="10" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="SeatClassId" Type="Int32" Nullable="false" />
+    <Property Name="IsAvailable" Type="Boolean" />
+    <NavigationProperty Name="FlightInstance" Relationship="Self.FK__Seat__FlightInst__05D8E0BE" FromRole="Seat" ToRole="FlightInstance" />
+    <NavigationProperty Name="BookingFlights" Relationship="Self.FK__BookingFl__SeatI__19DFD96B" FromRole="Seat" ToRole="BookingFlight" />
+    <NavigationProperty Name="SeatClass" Relationship="Self.FK__Seat__SeatClassI__06CD04F7" FromRole="Seat" ToRole="SeatClass" />
+  </EntityType>
+  <EntityType Name="SeatClass">
+    <Key>
+      <PropertyRef Name="SeatClassId" />
+    </Key>
+    <Property Name="SeatClassId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="Name" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="Description" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="PriceMultiplier" Type="Decimal" Precision="5" Scale="2" />
+    <NavigationProperty Name="Seats" Relationship="Self.FK__Seat__SeatClassI__06CD04F7" FromRole="SeatClass" ToRole="Seat" />
+  </EntityType>
+  <EntityType Name="Booking">
+    <Key>
+      <PropertyRef Name="BookingId" />
+    </Key>
+    <Property Name="BookingId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="BookingCode" Type="String" MaxLength="12" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="AccountId" Type="Int32" />
+    <Property Name="TotalAmount" Type="Decimal" Precision="18" Scale="2" Nullable="false" />
+    <Property Name="BookingStatus" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+    <Property Name="CreatedAt" Type="DateTime" Precision="7" />
+    <Property Name="PromotionId" Type="Int32" />
+    <Property Name="DiscountAmountApplied" Type="Decimal" Precision="18" Scale="2" />
+    <NavigationProperty Name="Account" Relationship="Self.FK__Booking__Account__1332DBDC" FromRole="Booking" ToRole="Account" />
+    <NavigationProperty Name="Promotion" Relationship="Self.FK_Booking_Promotion" FromRole="Booking" ToRole="Promotion" />
+    <NavigationProperty Name="BookingFlights" Relationship="Self.FK__BookingFl__Booki__17F790F9" FromRole="Booking" ToRole="BookingFlight" />
+    <NavigationProperty Name="Payments" Relationship="Self.FK__Payment__Booking__22751F6C" FromRole="Booking" ToRole="Payment" />
+    <NavigationProperty Name="BookingServices" Relationship="Self.FK_BookingService_Booking" FromRole="Booking" ToRole="BookingService" />
+  </EntityType>
+  <EntityType Name="BookingFlight">
+    <Key>
+      <PropertyRef Name="BookingFlightId" />
+    </Key>
+    <Property Name="BookingFlightId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="BookingId" Type="Int32" Nullable="false" />
+    <Property Name="FlightInstanceId" Type="Int32" Nullable="false" />
+    <Property Name="SeatId" Type="Int32" />
+    <Property Name="PassengerName" Type="String" MaxLength="150" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="PassengerType" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+    <Property Name="Fare" Type="Decimal" Precision="18" Scale="2" />
+    <NavigationProperty Name="FlightInstance" Relationship="Self.FK__BookingFl__Fligh__18EBB532" FromRole="BookingFlight" ToRole="FlightInstance" />
+    <NavigationProperty Name="Seat" Relationship="Self.FK__BookingFl__SeatI__19DFD96B" FromRole="BookingFlight" ToRole="Seat" />
+    <NavigationProperty Name="Booking" Relationship="Self.FK__BookingFl__Booki__17F790F9" FromRole="BookingFlight" ToRole="Booking" />
+  </EntityType>
+  <EntityType Name="BookingService">
+    <Key>
+      <PropertyRef Name="BookingServiceId" />
+    </Key>
+    <Property Name="BookingServiceId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="BookingId" Type="Int32" Nullable="false" />
+    <Property Name="ServiceId" Type="Int32" Nullable="false" />
+    <Property Name="Quantity" Type="Int32" />
+    <Property Name="TotalPrice" Type="Decimal" Precision="18" Scale="2" />
+    <Property Name="CreatedAt" Type="DateTime" Precision="7" />
+    <NavigationProperty Name="Booking" Relationship="Self.FK_BookingService_Booking" FromRole="BookingService" ToRole="Booking" />
+    <NavigationProperty Name="Service" Relationship="Self.FK_BookingService_Service" FromRole="BookingService" ToRole="Service" />
+  </EntityType>
+  <EntityType Name="LoyaltyTransaction">
+    <Key>
+      <PropertyRef Name="LoyaltyTransactionId" />
+    </Key>
+    <Property Name="LoyaltyTransactionId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="AccountId" Type="Int32" Nullable="false" />
+    <Property Name="PointsChange" Type="Int32" Nullable="false" />
+    <Property Name="Reason" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+    <Property Name="CreatedAt" Type="DateTime" Precision="7" />
+    <NavigationProperty Name="Account" Relationship="Self.FK__LoyaltyTr__Accou__2645B050" FromRole="LoyaltyTransaction" ToRole="Account" />
+  </EntityType>
+  <EntityType Name="Payment">
+    <Key>
+      <PropertyRef Name="PaymentId" />
+    </Key>
+    <Property Name="PaymentId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="BookingId" Type="Int32" Nullable="false" />
+    <Property Name="Amount" Type="Decimal" Precision="18" Scale="2" />
+    <Property Name="PaymentMethod" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="PaidAt" Type="DateTime" Precision="7" />
+    <Property Name="Status" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+    <NavigationProperty Name="Booking" Relationship="Self.FK__Payment__Booking__22751F6C" FromRole="Payment" ToRole="Booking" />
+  </EntityType>
+  <EntityType Name="Service">
+    <Key>
+      <PropertyRef Name="ServiceId" />
+    </Key>
+    <Property Name="ServiceId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="Name" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="Price" Type="Decimal" Precision="18" Scale="2" />
+    <Property Name="IsActive" Type="Boolean" />
+    <NavigationProperty Name="BookingServices" Relationship="Self.FK_BookingService_Service" FromRole="Service" ToRole="BookingService" />
+  </EntityType>
+  <Association Name="FK__AuditLog__Accoun__3493CFA7">
+    <End Role="Account" Type="Self.Account" Multiplicity="0..1" />
+    <End Role="AuditLog" Type="Self.AuditLog" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Account">
+        <PropertyRef Name="AccountId" />
+      </Principal>
+      <Dependent Role="AuditLog">
+        <PropertyRef Name="AccountId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Account_MembershipTier">
+    <End Role="MembershipTier" Type="Self.MembershipTier" Multiplicity="0..1" />
+    <End Role="Account" Type="Self.Account" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="MembershipTier">
+        <PropertyRef Name="MembershipTierId" />
+      </Principal>
+      <Dependent Role="Account">
+        <PropertyRef Name="MembershipTierId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Notificat__Accou__30C33EC3">
+    <End Role="Account" Type="Self.Account" Multiplicity="0..1" />
+    <End Role="Notification" Type="Self.Notification" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Account">
+        <PropertyRef Name="AccountId" />
+      </Principal>
+      <Dependent Role="Notification">
+        <PropertyRef Name="AccountId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__SupportTi__Accou__2BFE89A6">
+    <End Role="Account" Type="Self.Account" Multiplicity="0..1" />
+    <End Role="SupportTicket" Type="Self.SupportTicket" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Account">
+        <PropertyRef Name="AccountId" />
+      </Principal>
+      <Dependent Role="SupportTicket">
+        <PropertyRef Name="AccountId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__TicketMes__Ticke__47A6A41B">
+    <End Role="SupportTicket" Type="Self.SupportTicket" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="TicketMessage" Type="Self.TicketMessage" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="SupportTicket">
+        <PropertyRef Name="TicketId" />
+      </Principal>
+      <Dependent Role="TicketMessage">
+        <PropertyRef Name="TicketId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__TicketMes__Accou__489AC854">
+    <End Role="Account" Type="Self.Account" Multiplicity="0..1" />
+    <End Role="TicketMessage" Type="Self.TicketMessage" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Account">
+        <PropertyRef Name="AccountId" />
+      </Principal>
+      <Dependent Role="TicketMessage">
+        <PropertyRef Name="AccountId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Account__RoleId__4F7CD00D">
+    <End Role="Role" Type="Self.Role" Multiplicity="1" />
+    <End Role="Account" Type="Self.Account" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Role">
+        <PropertyRef Name="RoleId" />
+      </Principal>
+      <Dependent Role="Account">
+        <PropertyRef Name="RoleId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Booking__Account__1332DBDC">
+    <End Role="Account" Type="Self.Account" Multiplicity="0..1" />
+    <End Role="Booking" Type="Self.Booking" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Account">
+        <PropertyRef Name="AccountId" />
+      </Principal>
+      <Dependent Role="Booking">
+        <PropertyRef Name="AccountId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__EmailVeri__Accou__571DF1D5">
+    <End Role="Account" Type="Self.Account" Multiplicity="1" />
+    <End Role="EmailVerification" Type="Self.EmailVerification" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Account">
+        <PropertyRef Name="AccountId" />
+      </Principal>
+      <Dependent Role="EmailVerification">
+        <PropertyRef Name="AccountId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__LoyaltyTr__Accou__2645B050">
+    <End Role="Account" Type="Self.Account" Multiplicity="1" />
+    <End Role="LoyaltyTransaction" Type="Self.LoyaltyTransaction" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Account">
+        <PropertyRef Name="AccountId" />
+      </Principal>
+      <Dependent Role="LoyaltyTransaction">
+        <PropertyRef Name="AccountId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__OTP__AccountId__5BE2A6F2">
+    <End Role="Account" Type="Self.Account" Multiplicity="0..1" />
+    <End Role="OTP" Type="Self.OTP" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Account">
+        <PropertyRef Name="AccountId" />
+      </Principal>
+      <Dependent Role="OTP">
+        <PropertyRef Name="AccountId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Banner_Account">
+    <End Role="Account" Type="Self.Account" Multiplicity="0..1" />
+    <End Role="Banner" Type="Self.Banner" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Account">
+        <PropertyRef Name="AccountId" />
+      </Principal>
+      <Dependent Role="Banner">
+        <PropertyRef Name="CreatedBy" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Flight__AirlineC__72C60C4A">
+    <End Role="Airline" Type="Self.Airline" Multiplicity="1" />
+    <End Role="Flight" Type="Self.Flight" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Airline">
+        <PropertyRef Name="AirlineCode" />
+      </Principal>
+      <Dependent Role="Flight">
+        <PropertyRef Name="AirlineCode" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__FlightIns__Arriv__797309D9">
+    <End Role="Airport" Type="Self.Airport" Multiplicity="1" />
+    <End Role="FlightInstance" Type="Self.FlightInstance" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Airport">
+        <PropertyRef Name="AirportCode" />
+      </Principal>
+      <Dependent Role="FlightInstance">
+        <PropertyRef Name="ArrivalAirport" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__FlightIns__Depar__787EE5A0">
+    <End Role="Airport" Type="Self.Airport" Multiplicity="1" />
+    <End Role="FlightInstance" Type="Self.FlightInstance" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Airport">
+        <PropertyRef Name="AirportCode" />
+      </Principal>
+      <Dependent Role="FlightInstance">
+        <PropertyRef Name="DepartureAirport" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Banner_Promotion">
+    <End Role="Promotion" Type="Self.Promotion" Multiplicity="0..1" />
+    <End Role="Banner" Type="Self.Banner" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Promotion">
+        <PropertyRef Name="PromotionId" />
+      </Principal>
+      <Dependent Role="Banner">
+        <PropertyRef Name="PromotionId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__FlightIns__Fligh__778AC167">
+    <End Role="Flight" Type="Self.Flight" Multiplicity="1" />
+    <End Role="FlightInstance" Type="Self.FlightInstance" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Flight">
+        <PropertyRef Name="FlightId" />
+      </Principal>
+      <Dependent Role="FlightInstance">
+        <PropertyRef Name="FlightId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__BookingFl__Fligh__18EBB532">
+    <End Role="FlightInstance" Type="Self.FlightInstance" Multiplicity="1" />
+    <End Role="BookingFlight" Type="Self.BookingFlight" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="FlightInstance">
+        <PropertyRef Name="FlightInstanceId" />
+      </Principal>
+      <Dependent Role="BookingFlight">
+        <PropertyRef Name="FlightInstanceId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Seat__FlightInst__05D8E0BE">
+    <End Role="FlightInstance" Type="Self.FlightInstance" Multiplicity="1" />
+    <End Role="Seat" Type="Self.Seat" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="FlightInstance">
+        <PropertyRef Name="FlightInstanceId" />
+      </Principal>
+      <Dependent Role="Seat">
+        <PropertyRef Name="FlightInstanceId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Booking_Promotion">
+    <End Role="Promotion" Type="Self.Promotion" Multiplicity="0..1" />
+    <End Role="Booking" Type="Self.Booking" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Promotion">
+        <PropertyRef Name="PromotionId" />
+      </Principal>
+      <Dependent Role="Booking">
+        <PropertyRef Name="PromotionId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__BookingFl__SeatI__19DFD96B">
+    <End Role="Seat" Type="Self.Seat" Multiplicity="0..1" />
+    <End Role="BookingFlight" Type="Self.BookingFlight" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Seat">
+        <PropertyRef Name="SeatId" />
+      </Principal>
+      <Dependent Role="BookingFlight">
+        <PropertyRef Name="SeatId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Seat__SeatClassI__06CD04F7">
+    <End Role="SeatClass" Type="Self.SeatClass" Multiplicity="1" />
+    <End Role="Seat" Type="Self.Seat" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="SeatClass">
+        <PropertyRef Name="SeatClassId" />
+      </Principal>
+      <Dependent Role="Seat">
+        <PropertyRef Name="SeatClassId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__BookingFl__Booki__17F790F9">
+    <End Role="Booking" Type="Self.Booking" Multiplicity="1" />
+    <End Role="BookingFlight" Type="Self.BookingFlight" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Booking">
+        <PropertyRef Name="BookingId" />
+      </Principal>
+      <Dependent Role="BookingFlight">
+        <PropertyRef Name="BookingId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Payment__Booking__22751F6C">
+    <End Role="Booking" Type="Self.Booking" Multiplicity="1" />
+    <End Role="Payment" Type="Self.Payment" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Booking">
+        <PropertyRef Name="BookingId" />
+      </Principal>
+      <Dependent Role="Payment">
+        <PropertyRef Name="BookingId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_BookingService_Booking">
+    <End Role="Booking" Type="Self.Booking" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="BookingService" Type="Self.BookingService" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Booking">
+        <PropertyRef Name="BookingId" />
+      </Principal>
+      <Dependent Role="BookingService">
+        <PropertyRef Name="BookingId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_BookingService_Service">
+    <End Role="Service" Type="Self.Service" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="BookingService" Type="Self.BookingService" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Service">
+        <PropertyRef Name="ServiceId" />
+      </Principal>
+      <Dependent Role="BookingService">
+        <PropertyRef Name="ServiceId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <EntityContainer Name="AirCloudEntities1" annotation:LazyLoadingEnabled="true">
+    <EntitySet Name="AuditLogs" EntityType="Self.AuditLog" />
+    <EntitySet Name="MembershipTiers" EntityType="Self.MembershipTier" />
+    <EntitySet Name="Notifications" EntityType="Self.Notification" />
+    <EntitySet Name="SupportTickets" EntityType="Self.SupportTicket" />
+    <EntitySet Name="TicketMessages" EntityType="Self.TicketMessage" />
+    <EntitySet Name="Accounts" EntityType="Self.Account" />
+    <EntitySet Name="EmailVerifications" EntityType="Self.EmailVerification" />
+    <EntitySet Name="OTPs" EntityType="Self.OTP" />
+    <EntitySet Name="Roles" EntityType="Self.Role" />
+    <EntitySet Name="Airlines" EntityType="Self.Airline" />
+    <EntitySet Name="Airports" EntityType="Self.Airport" />
+    <EntitySet Name="Banners" EntityType="Self.Banner" />
+    <EntitySet Name="Flights" EntityType="Self.Flight" />
+    <EntitySet Name="FlightInstances" EntityType="Self.FlightInstance" />
+    <EntitySet Name="Promotions" EntityType="Self.Promotion" />
+    <EntitySet Name="Seats" EntityType="Self.Seat" />
+    <EntitySet Name="SeatClasses" EntityType="Self.SeatClass" />
+    <EntitySet Name="Bookings" EntityType="Self.Booking" />
+    <EntitySet Name="BookingFlights" EntityType="Self.BookingFlight" />
+    <EntitySet Name="BookingServices" EntityType="Self.BookingService" />
+    <EntitySet Name="LoyaltyTransactions" EntityType="Self.LoyaltyTransaction" />
+    <EntitySet Name="Payments" EntityType="Self.Payment" />
+    <EntitySet Name="Services" EntityType="Self.Service" />
+    <AssociationSet Name="FK__AuditLog__Accoun__3493CFA7" Association="Self.FK__AuditLog__Accoun__3493CFA7">
+      <End Role="Account" EntitySet="Accounts" />
+      <End Role="AuditLog" EntitySet="AuditLogs" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Account_MembershipTier" Association="Self.FK_Account_MembershipTier">
+      <End Role="MembershipTier" EntitySet="MembershipTiers" />
+      <End Role="Account" EntitySet="Accounts" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Notificat__Accou__30C33EC3" Association="Self.FK__Notificat__Accou__30C33EC3">
+      <End Role="Account" EntitySet="Accounts" />
+      <End Role="Notification" EntitySet="Notifications" />
+    </AssociationSet>
+    <AssociationSet Name="FK__SupportTi__Accou__2BFE89A6" Association="Self.FK__SupportTi__Accou__2BFE89A6">
+      <End Role="Account" EntitySet="Accounts" />
+      <End Role="SupportTicket" EntitySet="SupportTickets" />
+    </AssociationSet>
+    <AssociationSet Name="FK__TicketMes__Ticke__47A6A41B" Association="Self.FK__TicketMes__Ticke__47A6A41B">
+      <End Role="SupportTicket" EntitySet="SupportTickets" />
+      <End Role="TicketMessage" EntitySet="TicketMessages" />
+    </AssociationSet>
+    <AssociationSet Name="FK__TicketMes__Accou__489AC854" Association="Self.FK__TicketMes__Accou__489AC854">
+      <End Role="Account" EntitySet="Accounts" />
+      <End Role="TicketMessage" EntitySet="TicketMessages" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Account__RoleId__4F7CD00D" Association="Self.FK__Account__RoleId__4F7CD00D">
+      <End Role="Role" EntitySet="Roles" />
+      <End Role="Account" EntitySet="Accounts" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Booking__Account__1332DBDC" Association="Self.FK__Booking__Account__1332DBDC">
+      <End Role="Account" EntitySet="Accounts" />
+      <End Role="Booking" EntitySet="Bookings" />
+    </AssociationSet>
+    <AssociationSet Name="FK__EmailVeri__Accou__571DF1D5" Association="Self.FK__EmailVeri__Accou__571DF1D5">
+      <End Role="Account" EntitySet="Accounts" />
+      <End Role="EmailVerification" EntitySet="EmailVerifications" />
+    </AssociationSet>
+    <AssociationSet Name="FK__LoyaltyTr__Accou__2645B050" Association="Self.FK__LoyaltyTr__Accou__2645B050">
+      <End Role="Account" EntitySet="Accounts" />
+      <End Role="LoyaltyTransaction" EntitySet="LoyaltyTransactions" />
+    </AssociationSet>
+    <AssociationSet Name="FK__OTP__AccountId__5BE2A6F2" Association="Self.FK__OTP__AccountId__5BE2A6F2">
+      <End Role="Account" EntitySet="Accounts" />
+      <End Role="OTP" EntitySet="OTPs" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Banner_Account" Association="Self.FK_Banner_Account">
+      <End Role="Account" EntitySet="Accounts" />
+      <End Role="Banner" EntitySet="Banners" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Flight__AirlineC__72C60C4A" Association="Self.FK__Flight__AirlineC__72C60C4A">
+      <End Role="Airline" EntitySet="Airlines" />
+      <End Role="Flight" EntitySet="Flights" />
+    </AssociationSet>
+    <AssociationSet Name="FK__FlightIns__Arriv__797309D9" Association="Self.FK__FlightIns__Arriv__797309D9">
+      <End Role="Airport" EntitySet="Airports" />
+      <End Role="FlightInstance" EntitySet="FlightInstances" />
+    </AssociationSet>
+    <AssociationSet Name="FK__FlightIns__Depar__787EE5A0" Association="Self.FK__FlightIns__Depar__787EE5A0">
+      <End Role="Airport" EntitySet="Airports" />
+      <End Role="FlightInstance" EntitySet="FlightInstances" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Banner_Promotion" Association="Self.FK_Banner_Promotion">
+      <End Role="Promotion" EntitySet="Promotions" />
+      <End Role="Banner" EntitySet="Banners" />
+    </AssociationSet>
+    <AssociationSet Name="FK__FlightIns__Fligh__778AC167" Association="Self.FK__FlightIns__Fligh__778AC167">
+      <End Role="Flight" EntitySet="Flights" />
+      <End Role="FlightInstance" EntitySet="FlightInstances" />
+    </AssociationSet>
+    <AssociationSet Name="FK__BookingFl__Fligh__18EBB532" Association="Self.FK__BookingFl__Fligh__18EBB532">
+      <End Role="FlightInstance" EntitySet="FlightInstances" />
+      <End Role="BookingFlight" EntitySet="BookingFlights" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Seat__FlightInst__05D8E0BE" Association="Self.FK__Seat__FlightInst__05D8E0BE">
+      <End Role="FlightInstance" EntitySet="FlightInstances" />
+      <End Role="Seat" EntitySet="Seats" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Booking_Promotion" Association="Self.FK_Booking_Promotion">
+      <End Role="Promotion" EntitySet="Promotions" />
+      <End Role="Booking" EntitySet="Bookings" />
+    </AssociationSet>
+    <AssociationSet Name="FK__BookingFl__SeatI__19DFD96B" Association="Self.FK__BookingFl__SeatI__19DFD96B">
+      <End Role="Seat" EntitySet="Seats" />
+      <End Role="BookingFlight" EntitySet="BookingFlights" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Seat__SeatClassI__06CD04F7" Association="Self.FK__Seat__SeatClassI__06CD04F7">
+      <End Role="SeatClass" EntitySet="SeatClasses" />
+      <End Role="Seat" EntitySet="Seats" />
+    </AssociationSet>
+    <AssociationSet Name="FK__BookingFl__Booki__17F790F9" Association="Self.FK__BookingFl__Booki__17F790F9">
+      <End Role="Booking" EntitySet="Bookings" />
+      <End Role="BookingFlight" EntitySet="BookingFlights" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Payment__Booking__22751F6C" Association="Self.FK__Payment__Booking__22751F6C">
+      <End Role="Booking" EntitySet="Bookings" />
+      <End Role="Payment" EntitySet="Payments" />
+    </AssociationSet>
+    <AssociationSet Name="FK_BookingService_Booking" Association="Self.FK_BookingService_Booking">
+      <End Role="Booking" EntitySet="Bookings" />
+      <End Role="BookingService" EntitySet="BookingServices" />
+    </AssociationSet>
+    <AssociationSet Name="FK_BookingService_Service" Association="Self.FK_BookingService_Service">
+      <End Role="Service" EntitySet="Services" />
+      <End Role="BookingService" EntitySet="BookingServices" />
+    </AssociationSet>
+  </EntityContainer>
+</Schema>

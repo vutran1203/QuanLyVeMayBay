@@ -1,0 +1,27 @@
+﻿@* File: Views/Admin/Dashboard.cshtml *@
+@{
+    ViewBag.Title = "Bảng điều khiển Admin";
+}
+<h2>Bảng điều khiển Admin</h2>
+<div class="row">
+    <div class="col-md-4">
+        <div class="card text-white bg-warning mb-3">
+            <div class="card-header">Hỗ Trợ Mở</div>
+            <div class="card-body">
+                <h4 class="card-title">@ViewBag.OpenTicketsCount</h4>
+                <p class="card-text">Yêu cầu hỗ trợ đang chờ xử lý.</p>
+                @Html.ActionLink("Xem Chi Tiết", "Tickets", "Admin", null, new { @class = "btn btn-sm btn-light" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-info mb-3">
+            <div class="card-header">Khuyến Mãi</div>
+            <div class="card-body">
+                <h4 class="card-title">@ViewBag.TotalPromotions</h4>
+                <p class="card-text">Tổng số chương trình khuyến mãi đang hoạt động.</p>
+                @Html.ActionLink("Quản Lý", "Promotions", "Admin", null, new { @class = "btn btn-sm btn-light" })
+            </div>
+        </div>
+    </div>
+</div>

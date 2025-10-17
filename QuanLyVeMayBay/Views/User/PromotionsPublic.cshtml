@@ -1,0 +1,60 @@
+﻿@* File: Views/User/PromotionsPublic.cshtml *@
+@model List<QuanLyVeMayBay.Models.Promotion>
+
+@{
+    ViewBag.Title = "Nhân Khuyến mãi và Giảm giá";
+}
+
+<div class="container mt-4">
+    <h2>Ưu đãi và Khuyến mãi dành cho bạn</h2>
+    <p class="lead">Cập nhật các chương trình giảm giá mới nhất từ AirCloud.</p>
+    <hr />
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">Hiện tại không có chương trình khuyến mãi nào đang diễn ra.</div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var item in Model)
+            {
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card h-100 shadow-sm">
+
+                        @* 1. HÌNH ẢNH *@
+                        <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "/Images/Promotions/default_promo.jpg" : item.ImageUrl)"
+                             class="card-img-top"
+                             alt="@item.Description"
+                             style="height: 200px; object-fit: cover;">
+
+                        <div class="card-body d-flex flex-column">
+
+                            @* 2. TIÊU ĐỀ *@
+                            <h5 class="card-title text-danger">@item.Code</h5>
+
+                            @* 3. MÔ TẢ *@
+                            <p class="card-text flex-grow-1">
+                                @(string.IsNullOrEmpty(item.Description) ? "Ưu đãi hấp dẫn dành cho khách hàng thân thiết." : item.Description)
+                            </p>
+
+                            @* 4. THỜI GIAN *@
+                            <div class="promo-meta small text-muted mt-2">
+                                <div><i class="fa fa-clock-o"></i> Thời gian khuyến mãi:</div>
+                                <div>@item.StartDate.Value.ToString("dd/MM/yyyy") - @item.EndDate.Value.ToString("dd/MM/yyyy")</div>
+                            </div>
+
+                            @* 5. BUTTON XEM CHI TIẾT *@
+                            <a href="#" class="btn btn-outline-primary btn-sm mt-3">
+                                Xem chi tiết
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+@section scripts{
+    @* Bạn có thể thêm AJAX để tải thêm chi tiết nếu cần *@
+}

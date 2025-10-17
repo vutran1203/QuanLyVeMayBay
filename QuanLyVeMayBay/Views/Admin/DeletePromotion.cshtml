@@ -1,0 +1,48 @@
+﻿@* File: Views/Admin/DeletePromotion.cshtml *@
+@model QuanLyVeMayBay.Models.Promotion
+
+@{
+    ViewBag.Title = "Xác nhận Xóa";
+}
+
+<h2>Xác nhận Xóa Khuyến mãi</h2>
+
+<h3>Bạn có chắc chắn muốn xóa Khuyến mãi này không?</h3>
+<div class="alert alert-danger">
+    Hành động này không thể hoàn tác.
+</div>
+
+<div>
+    <h4>Chi tiết Khuyến mãi:</h4>
+    <hr />
+    <dl class="dl-horizontal">
+        <dt>Mã Code:</dt>
+        <dd>@Html.DisplayFor(model => model.Code)</dd>
+
+        <dt>Mô tả:</dt>
+        <dd>@Html.DisplayFor(model => model.Description)</dd>
+
+        <dt>Giảm (%):</dt>
+        <dd>@Html.DisplayFor(model => model.DiscountPercent)</dd>
+
+        <dt>Giảm (VNĐ):</dt>
+        <dd>@Html.DisplayFor(model => model.DiscountAmount)</dd>
+
+        <dt>Ngày bắt đầu:</dt>
+        <dd>@Html.DisplayFor(model => model.StartDate)</dd>
+
+        <dt>Trạng thái:</dt>
+        <dd>@(Model.IsActive.GetValueOrDefault() ? "Kích hoạt" : "Ngừng")</dd>
+    </dl>
+
+    @using (Html.BeginForm("DeletePromotion", "Admin", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(model => model.PromotionId)
+
+        <div class="form-actions no-color">
+            <input type="submit" value="Xóa Khuyến mãi" class="btn btn-danger" />
+            @Html.ActionLink("Hủy bỏ và Quay lại", "Promotions", null, new { @class = "btn btn-secondary" })
+        </div>
+    }
+</div>

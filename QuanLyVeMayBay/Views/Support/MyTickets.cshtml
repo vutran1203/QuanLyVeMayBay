@@ -1,0 +1,53 @@
+﻿@* File: Views/Support/MyTickets.cshtml *@
+@model List<QuanLyVeMayBay.Models.SupportTicket> 
+
+@{
+    ViewBag.Title = "Lịch Sử Yêu Cầu Hỗ Trợ";
+}
+
+<h2>Lịch Sử Yêu Cầu Hỗ Trợ</h2>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+
+@if (Model == null || !Model.Any())
+{
+    <div class="alert alert-info">
+        <p>Bạn chưa có yêu cầu hỗ trợ nào.</p>
+        <p>@Html.ActionLink("Tạo yêu cầu mới", "NewTicket", "Support", null, new { @class = "btn btn-sm btn-info" })</p>
+    </div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Mã Ticket</th>
+                <th>Tiêu đề</th>
+                <th>Ngày tạo</th>
+                <th>Trạng thái</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var ticket in Model)
+            {
+                <tr>
+                    <td>#@ticket.TicketId</td>
+                    <td>@ticket.Subject</td>
+                    <td>@ticket.CreatedAt.Value.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>
+                        @{
+                            string badgeClass = "bg-secondary";
+                            if (ticket.Status == "Open") { badgeClass = "bg-warning text-dark"; }
+                            else if (ticket.Status == "Resolved") { badgeClass = "bg-success"; }
+                            else if (ticket.Status == "InProgress") { badgeClass = "bg-primary"; }
+                        }
+                        <span class="badge @badgeClass">@ticket.Status</span>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

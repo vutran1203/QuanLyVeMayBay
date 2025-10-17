@@ -1,0 +1,138 @@
+﻿@* File: Views/Booking/Checkout.cshtml *@
+@{
+    ViewBag.Title = "Xác nhận Thanh toán";
+    // Giả lập dữ liệu để test
+    int bookingId = 1;
+    decimal initialTotal = 5000000; // Giả sử giá gốc
+}
+
+<div class="container">
+    <h2>Xác nhận Đơn hàng #@bookingId</h2>
+
+    <div class="row">
+        <div class="col-md-6">
+            <h4>Tóm tắt Đơn hàng</h4>
+            <ul class="list-group">
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Tổng tiền vé:</span>
+                    <span id="original-total">@initialTotal.ToString("N0") VND</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between text-danger">
+                    <span>Giảm giá (Mã Ưu đãi):</span>
+                    <span id="discount-amount">0 VND</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between font-weight-bold bg-light">
+                    <span>Tổng cộng Thanh toán:</span>
+                    <span id="final-total" data-amount="@initialTotal" class="text-primary">@initialTotal.ToString("N0") VND</span>
+                </li>
+            </ul>
+
+            <h4 class="mt-4">Áp dụng Mã Ưu đãi</h4>
+            <div class="input-group mb-3">
+                <input type="text" class="form-control" id="txtPromotionCode" placeholder="Nhập mã ưu đãi..." />
+                <div class="input-group-append">
+                    <button class="btn btn-secondary" type="button" id="btnApplyPromotion">Áp dụng</button>
+                </div>
+            </div>
+            <div id="promotion-message" class="mb-3"></div>
+        </div>
+
+        <div class="col-md-6">
+            <h4 class="mt-4 mt-md-0">Chọn Phương thức Thanh toán</h4>
+            <div class="form-group">
+                <select id="ddlPaymentMethod" class="form-control">
+                    <option value="Card">Thẻ Tín dụng / ATM</option>
+                    <option value="Momo">Ví điện tử Momo</option>
+                    <option value="ZaloPay">Ví điện tử ZaloPay</option>
+                    <option value="BankTransfer">Chuyển khoản Ngân hàng</option>
+                </select>
+            </div>
+
+            <button class="btn btn-success btn-lg btn-block mt-4" id="btnFinalizePayment">
+                Thanh toán
+            </button>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        // Lấy Booking ID từ ViewBag/Razor
+        const BOOKING_ID = @bookingId;
+
+        // --- Logic Áp dụng Mã Ưu đãi ---
+        $("#btnApplyPromotion").click(function () {
+            const code = $("#txtPromotionCode").val();
+            const $message = $("#promotion-message");
+            $message.html('');
+
+            if (!code) {
+                $message.html('<span class="text-danger">Vui lòng nhập mã ưu đãi.</span>');
+                return;
+            }
+
+            // Gọi AJAX đến BookingController/ApplyPromotion
+            $.ajax({
+                url: "@Url.Action("ApplyPromotion", "Booking")",
+                type: "POST",
+                data: { code: code, bookingId: BOOKING_ID },
+                dataType: "json",
+                success: function (response) {
+                    if (response.success) {
+                        // Cập nhật giao diện với số tiền mới
+                        $("#discount-amount").text(response.discount + ' VND');
+                        $("#final-total").text(response.newTotal + ' VND');
+                        $("#final-total").data('amount', parseFloat(response.newTotal.replace(/\./g, ''))); // Lưu giá trị số
+                        $message.html(`<span class="text-success">${response.message}</span>`);
+                    }
+                },
+                error: function (xhr) {
+                    const error = xhr.responseJSON ? xhr.responseJSON.message : "Lỗi không xác định.";
+                    $("#discount-amount").text('0 VND'); // Reset
+                    // Reset tổng tiền về giá gốc nếu có lỗi
+                    $("#final-total").text($("#original-total").text());
+                    $message.html(`<span class="text-danger">${error}</span>`);
+                }
+            });
+        });
+
+
+        // --- Logic Thanh toán ---
+        $("#btnFinalizePayment").click(function () {
+            const paymentMethod = $("#ddlPaymentMethod").val();
+            const finalAmount = $("#final-total").data('amount'); // Lấy số tiền cuối cùng
+
+            if (finalAmount <= 0) {
+                alert("Tổng tiền thanh toán không hợp lệ.");
+                return;
+            }
+
+            $("#btnFinalizePayment").prop('disabled', true).text('Đang xử lý...');
+
+            // Gọi AJAX đến BookingController/FinalizePayment
+            $.ajax({
+                url: "@Url.Action("FinalizePayment", "Booking")",
+                type: "POST",
+                data: {
+                    bookingId: BOOKING_ID,
+                    paymentMethod: paymentMethod,
+                    finalAmount: finalAmount
+                },
+                dataType: "json",
+                success: function (response) {
+                    if (response.success && response.redirectUrl) {
+                        // Chuyển hướng người dùng đến URL Callback (mô phỏng cổng thanh toán)
+                        window.location.href = response.redirectUrl;
+                    } else {
+                        alert("Lỗi tạo giao dịch.");
+                        $("#btnFinalizePayment").prop('disabled', false).text('Thanh toán');
+                    }
+                },
+                error: function () {
+                    alert("Lỗi kết nối Server.");
+                    $("#btnFinalizePayment").prop('disabled', false).text('Thanh toán');
+                }
+            });
+        });
+    </script>
+}

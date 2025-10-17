@@ -1,0 +1,135 @@
+﻿@* File: Views/Shared/_UserChatBox.cshtml *@
+@{
+    // THỰC TẾ: Bạn phải truyền vào TicketId đang mở của User
+    // Ví dụ: Lấy từ ViewBag.CurrentTicketId hoặc Session
+    int ticketId = 1;
+    string senderRole = "User";
+}
+
+<div id="userChatContainer" class="chat-container user-chat-box">
+    <div id="userChatHeader" class="chat-header bg-success">
+        <span class="chat-title">Hỗ Trợ Nhanh 24/7</span>
+        <button id="btnUserToggle" class="btn-toggle">_</button>
+    </div>
+
+    <div id="userChatBody" class="chat-body" style="height: 300px; display: none;">
+        <div id="userChatMessages" class="chat-messages">
+            @* Lịch sử tin nhắn (Tải lịch sử lúc View load) *@
+        </div>
+
+        <div class="chat-input">
+            <input type="text" id="txtUserMessage" placeholder="Nhập tin nhắn..." />
+            <button id="btnUserSend" class="btn btn-primary btn-sm">Gửi</button>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* BỐ CỤC */
+    .chat-container {
+        position: fixed; /* BẮT BUỘC: Đặt cố định ở góc dưới */
+        bottom: 60px;
+        right: 20px;
+        width: 300px;
+        border: 1px solid #ccc;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 99999;
+        background-color: white;
+        transition: all 0.3s;
+    }
+
+    .chat-header {
+        background-color: #28a745; /* Màu xanh lá (bg-success) */
+        color: white;
+        padding: 10px;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .chat-body {
+        height: 300px; /* Chiều cao cố định */
+        display: none; /* Mặc định ẩn */
+        flex-direction: column;
+    }
+
+    .chat-messages {
+        flex-grow: 1;
+        overflow-y: auto;
+        padding: 10px;
+    }
+
+    .chat-input {
+        display: flex;
+        padding: 10px;
+    }
+    /* ... (CSS cho tin nhắn User/Staff nếu có) ... */
+</style>
+
+@section scripts {
+    <script>
+        const CHAT_TICKET_ID = @ticketId;
+        const CHAT_SENDER_ROLE = "@senderRole";
+
+        // Khởi tạo và kết nối (Đảm bảo JQuery, SignalR đã load)
+        $(function () {
+
+            $('#userChatHeader').click(function () {
+                // SỬ DỤNG ID PHẦN THÂN CHAT LÀ #userChatBody
+                $('#userChatBody').slideToggle(200);
+                console.log("Toggle Clicked!");
+            });
+
+            var connection = $.hubConnection();
+            var chatHub = connection.createHubProxy('SupportChatHub');
+
+            // 1. Hàm nhận tin nhắn và hiển thị
+            chatHub.on('receiveMessage', function (ticketId, senderRole, messageContent, messageTime) {
+                if (ticketId == CHAT_TICKET_ID) {
+
+                    // Phân biệt tin nhắn: tin nhắn của chính mình hay của Admin/Staff
+                    var isOwnMessage = (senderRole == CHAT_SENDER_ROLE);
+                    var senderDisplay = isOwnMessage ? "Bạn" : "Hỗ Trợ";
+
+                    // CSS để hiển thị bên phải/trái
+                    var alignment = isOwnMessage ? "justify-content-end" : "justify-content-start";
+                    var color = isOwnMessage ? "bg-primary text-white" : "bg-light border";
+
+                    $('#userChatMessages').append(
+                        `<div class="d-flex mb-2 ${alignment}">
+                            <div class="message-bubble p-2 rounded ${color}" style="max-width: 70%;">
+                                <small class="d-block font-weight-bold">${senderDisplay}</small>
+                                ${messageContent}
+                                <small class="d-block text-right ${isOwnMessage ? "text-white-50" : "text-muted"}">${messageTime}</small>
+                            </div>
+                        </div>`
+                    );
+                    $('#userChatMessages').scrollTop($('#userChatMessages')[0].scrollHeight);
+                }
+            });
+
+            // 2. Bắt đầu kết nối và gửi tin nhắn
+            connection.start().done(function () {
+                chatHub.invoke('JoinChat', CHAT_TICKET_ID);
+
+                $('#btnUserSend').click(sendUserMessage);
+                $('#txtUserMessage').keypress(function (e) {
+                    if (e.which === 13) { sendUserMessage(); }
+                });
+            });
+
+            function sendUserMessage() {
+                var msg = $('#txtUserMessage').val();
+                if (msg.trim() === '') return;
+
+                // GỬI VAI TRÒ "User" LÊN HUB
+                chatHub.invoke('SendMessage', CHAT_TICKET_ID, msg, CHAT_SENDER_ROLE);
+
+                $('#txtUserMessage').val('').focus();
+            }
+
+            
+        });
+    </script>
+}
